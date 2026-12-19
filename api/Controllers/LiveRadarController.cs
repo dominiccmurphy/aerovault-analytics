@@ -16,7 +16,7 @@ public class OpenSkyResponse
 
 [ApiController]
 [Route("api/[controller]")]
-public class LiveRadarController(IHttpClientFactory httpClientFactory, ILogger<LiveFlightDto> logger) : ControllerBase
+public class LiveRadarController(IHttpClientFactory httpClientFactory, ILogger<LiveRadarController> logger) : ControllerBase
 {
     [HttpGet("stream")]
     public async Task<IActionResult> Get(
@@ -47,7 +47,8 @@ public class LiveRadarController(IHttpClientFactory httpClientFactory, ILogger<L
         var url = $"https://opensky-network.org/api/states/all?{boundingBox}";
 
         // Reuse the factory-managed client across ticks (pooled handler underneath)
-        using var client = httpClientFactory.CreateClient();
+        // (do NOT use 'using')
+        var client = httpClientFactory.CreateClient();
 
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(20));
         while (!HttpContext.RequestAborted.IsCancellationRequested)
