@@ -14,7 +14,6 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
 
 builder.Services.AddScoped<IAircraftRepository, DapperAircraftRepository>();
-builder.Services.AddScoped<IAirspaceRepository, DapperAirspaceRepository>();
 builder.Services.AddScoped<IAirlineRepository, DapperAirlineRepository>();
 builder.Services.AddScoped<ICountryRepository, DapperCountryRepository>();
 builder.Services.AddScoped<IAuditRepository, DapperAuditRepository>();
