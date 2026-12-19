@@ -10,7 +10,7 @@ interface AirlinesTableProps {
 }
 
 export function AirlinesTable({ airlines }: AirlinesTableProps) {
-  const { sortedItems, requestSort, getSortArrow } = useSortableData(
+  const { sortedItems, requestSort, getSortArrow, sortKey } = useSortableData(
     airlines,
     'activeAircraftCount'
   );
@@ -25,7 +25,7 @@ export function AirlinesTable({ airlines }: AirlinesTableProps) {
     setCurrentPage,
     totalItems,
     itemsPerPage,
-  } = usePagination(sortedItems, 10);
+  } = usePagination(sortedItems, 10, sortKey);
 
   if (airlines.length === 0) {
     return <div className="empty-state">No matching airlines found.</div>;

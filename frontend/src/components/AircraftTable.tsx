@@ -9,7 +9,7 @@ interface AircraftTableProps {
 }
 
 export function AircraftTable({ models, onSelectAircraft }: AircraftTableProps) {
-  const { sortedItems, requestSort, getSortArrow } = useSortableData(
+  const { sortedItems, requestSort, getSortArrow, sortKey } = useSortableData(
       models,
       'modelName'
     );
@@ -22,7 +22,7 @@ export function AircraftTable({ models, onSelectAircraft }: AircraftTableProps) 
     setCurrentPage,
     totalItems,
     itemsPerPage,
-  } = usePagination(sortedItems, 10);
+  } = usePagination(sortedItems, 10, sortKey);
 
   if (models.length === 0) {
     return <div className="empty-state">No matching aircraft models found.</div>;

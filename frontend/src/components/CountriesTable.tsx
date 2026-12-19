@@ -9,7 +9,7 @@ interface CountriesTableProps {
 }
 
 export function CountriesTable({ countries }: CountriesTableProps) {
-  const { sortedItems, requestSort, getSortArrow } = useSortableData(
+  const { sortedItems, requestSort, getSortArrow, sortKey } = useSortableData(
     countries,
     'activeAircraftCount'
   );
@@ -22,7 +22,7 @@ export function CountriesTable({ countries }: CountriesTableProps) {
     setCurrentPage,
     totalItems,
     itemsPerPage,
-  } = usePagination(sortedItems, 10);
+  } = usePagination(sortedItems, 10, sortKey);
 
   if (countries.length === 0) {
     return <div className="empty-state">No matching countries found.</div>;

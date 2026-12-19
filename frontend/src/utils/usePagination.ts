@@ -1,12 +1,15 @@
 import { useState, useMemo } from 'react';
 
-export function usePagination<T>(items: T[], itemsPerPage: number = 10) {
+export function usePagination<T>(
+  items: T[],
+  itemsPerPage: number = 10,
+  resetKey?: unknown
+) {
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [prevItems, setPrevItems] = useState<T[]>(items);
+  const [prevResetKey, setPrevResetKey] = useState<unknown>(resetKey);
 
-  // Reset to page 1 synchronously during render when items array reference changes
-  if (items !== prevItems) {
-    setPrevItems(items);
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey);
     setCurrentPage(1);
   }
 

@@ -81,8 +81,7 @@ export function AuditLogPage() {
       }
   }, []);
 
-  const filteredLogs =
-    actionFilter === 'ALL' ? logs : logs.filter((l) => l.action === actionFilter);
+  const filteredLogs = actionFilter === 'ALL' ? logs : logs.filter((l) => l.action === actionFilter);
 
   const {
     currentPage,
@@ -91,7 +90,7 @@ export function AuditLogPage() {
     setCurrentPage,
     totalItems,
     itemsPerPage,
-  } = usePagination(filteredLogs, 15);
+  } = usePagination(filteredLogs, 15, actionFilter);
 
   return (
     <div>

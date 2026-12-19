@@ -30,7 +30,7 @@ export function ManageAircraftPage({
   );
 
   // 2. Reuse your existing sorting & pagination hooks!
-  const { sortedItems, requestSort, getSortArrow } = useSortableData(
+  const { sortedItems, requestSort, getSortArrow, sortKey } = useSortableData(
     filteredModels,
     'modelName',
     'asc'
@@ -43,7 +43,7 @@ export function ManageAircraftPage({
     setCurrentPage,
     totalItems,
     itemsPerPage,
-  } = usePagination(sortedItems, 10);
+  } = usePagination(sortedItems, 10, `${searchQuery}-${sortKey}`);
 
   // 3. Delete handler calling your C# DELETE /api/aircraft/{modelId} endpoint
   const handleDelete = async (model: AircraftModel) => {

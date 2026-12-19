@@ -53,5 +53,7 @@ export function useSortableData<T>(
     return sortConfig.direction === 'asc' ? ' ▲' : ' ▼';
   };
 
-  return { sortedItems, requestSort, getSortArrow };
+  const sortKey = `${String(sortConfig.key)}-${sortConfig.direction}`;
+
+  return { sortedItems, requestSort, getSortArrow, sortKey };
 }
