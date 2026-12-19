@@ -1,27 +1,14 @@
-using Dapper;
+using AeroVault.API.Repositories.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Npgsql;
 
 [ApiController]
 [Route("api/airspace/[controller]")]
-public class Countries(NpgsqlDataSource dataSource) : ControllerBase
+public class Countries(ICountryRepository countryRepository) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> Get([FromQuery] DateTime? date)
+    public async Task<IActionResult> Get([FromQuery] DateTime? date, CancellationToken ct)
     {
-        await using var conn = await dataSource.OpenConnectionAsync();
-        // Run your Dapper conn.QueryAsync<AircraftModelDto>(...) here
-        var records = await conn.QueryAsync<CountrySnapshotDto>(
-            @"SELECT
-                *
-            FROM
-                vw_country_snapshots
-            WHERE
-                snapshot_date = COALESCE(@Date::date, (SELECT MAX(snapshot_date) FROM vw_country_snapshots))
-            ORDER BY
-                active_aircraft_count DESC;",
-            new {Date=date}
-        );
-        return Ok(records);
+        var records = await countryRepository.GetCountryInfoBySnapshotDateAsync(date, ct);
+        return records is null ? NotFound() : Ok(records);
     }
 }

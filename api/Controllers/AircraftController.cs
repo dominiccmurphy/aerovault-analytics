@@ -1,28 +1,16 @@
-using Dapper;
+using AeroVault.API.Repositories.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Npgsql;
+
+namespace AeroVault.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AircraftController(NpgsqlDataSource dataSource, ILogger<AircraftController> logger) : ControllerBase
+public class AircraftController(IAircraftRepository aircraftRepo) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> Get([FromQuery] string? manufacturer)
+    public async Task<IActionResult> Get([FromQuery] string? manufacturer, CancellationToken ct)
     {
-        await using var conn = await dataSource.OpenConnectionAsync();
-        // Run your Dapper conn.QueryAsync<AircraftModelDto>(...) here
-        var records = await conn.QueryAsync<AircraftModelDto>(
-            @"SELECT
-                *
-            FROM
-                vw_aircraft_analytics
-            WHERE
-                (@Manufacturer::text IS NULL OR LOWER(manufacturer) = LOWER(@Manufacturer::text))
-            ORDER BY
-                manufacturer, model_name;
-            ",
-            new {Manufacturer=manufacturer}
-        );
+        var records = await aircraftRepo.GetModelsAsync(manufacturer, ct);
         return Ok(records);
     }
 }

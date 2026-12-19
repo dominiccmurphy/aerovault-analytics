@@ -1,28 +1,16 @@
-using Dapper;
+using AeroVault.API.Repositories.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Npgsql;
+
+namespace AeroVault.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuditController(NpgsqlDataSource dataSource) : ControllerBase
+public class AuditController(IAuditRepository auditRepository) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> GetRecentLogs()
+    public async Task<IActionResult> GetRecentLogs(CancellationToken ct)
     {
-        await using var conn = await dataSource.OpenConnectionAsync();
-        var logs = await conn.QueryAsync<AuditLogDto>(
-            @"SELECT
-                audit_id,
-                table_name,
-                record_key,
-                action,
-                old_values::text AS old_values,
-                new_values::text AS new_values,
-                changed_at
-              FROM audit_logs
-              ORDER BY changed_at DESC
-              LIMIT 200;"
-        );
+        var logs = await auditRepository.GetRecentLogsAsync(ct: ct);
         return Ok(logs);
     }
 }
