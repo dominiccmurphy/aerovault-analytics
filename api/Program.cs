@@ -1,5 +1,7 @@
 using AeroVault.API.Repositories.Dapper;
 using AeroVault.API.Repositories.Interfaces;
+using AeroVault.API.Services.Interfaces;
+using AeroVault.API.Services.OpenSky;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +19,8 @@ builder.Services.AddScoped<IAircraftRepository, DapperAircraftRepository>();
 builder.Services.AddScoped<IAirlineRepository, DapperAirlineRepository>();
 builder.Services.AddScoped<ICountryRepository, DapperCountryRepository>();
 builder.Services.AddScoped<IAuditRepository, DapperAuditRepository>();
+
+builder.Services.AddScoped<ILiveRadarService, OpenSkyService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
