@@ -9,6 +9,6 @@ public class Countries(ICountryRepository countryRepository) : ControllerBase
     public async Task<IActionResult> Get([FromQuery] DateTime? date, CancellationToken ct)
     {
         var records = await countryRepository.GetCountryInfoBySnapshotDateAsync(date, ct);
-        return records is null ? NotFound() : Ok(records);
+        return Ok(records);
     }
 }
