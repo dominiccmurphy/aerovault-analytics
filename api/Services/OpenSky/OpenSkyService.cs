@@ -6,8 +6,7 @@ using web_api.Models;
 namespace AeroVault.API.Services.OpenSky;
 
 public class OpenSkyService(
-    IHttpClientFactory httpClientFactory,
-    ILogger<OpenSkyService> logger) : ILiveRadarService
+    IHttpClientFactory httpClientFactory) : ILiveRadarService
 {
     private sealed class OpenSkyResponse
     {

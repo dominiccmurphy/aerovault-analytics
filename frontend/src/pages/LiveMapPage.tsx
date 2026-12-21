@@ -5,14 +5,18 @@ import type {
 import { MapContainer, Marker, TileLayer } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import type { RadarConnectionStatus } from '../App';
 
+interface LiveMapPageProps {
+  onStatusChange: (status: RadarConnectionStatus, updatedAt?: Date) => void;
+}
 
-export function LiveMapPage() {
+export function LiveMapPage({ onStatusChange }: LiveMapPageProps) {
   const [flights, setFlights] = useState<LiveFlight[]>([]);
-  const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'live' | 'error'>('connecting');
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
  useEffect(() => {
+    onStatusChange('connecting');
+
     const params = new URLSearchParams();
     params.set('lamin', String(56.5));
     params.set('lomin', String(-6.0));
@@ -26,23 +30,21 @@ export function LiveMapPage() {
       const parsed = JSON.parse(event.data);
       
       setFlights(parsed);
-      setConnectionStatus('live');
-      setLastUpdated(new Date());
+      onStatusChange('live', new Date());
     }
-
 
     eventSource.onerror = () => {
       // Browser automatically retries on transient errors;
       // avoid logging noisy errors if cleanup already closed it
+      onStatusChange('error');
       if (eventSource.readyState === EventSource.CLOSED) return;
     };
 
     return () => { eventSource.close(); }
-   }, []);
+   }, [onStatusChange]);
    
   return (
     <>
-    <p>{connectionStatus} - {lastUpdated?.toLocaleTimeString()}</p>
       <MapContainer
         center={[57.4778, -4.2247]}
         zoom={8}

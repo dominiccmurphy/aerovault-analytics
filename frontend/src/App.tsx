@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, NavLink, useLocation } from 'react-router-dom';
 import './App.css';
 import {
   type AirlineAirspace,
@@ -14,14 +14,33 @@ import { AircraftFormPage } from './pages/AircraftFormPage';
 import { AuditLogPage } from './pages/AuditLogPage';
 import { LiveMapPage } from './pages/LiveMapPage';
 
+export type RadarConnectionStatus = 'connecting' | 'live' | 'error';
+
 function App() {
   
+  const location = useLocation();
+  const isRadarPage = location.pathname === '/radar';
+
   // 1. State variables go first
   const [airlines, setAirlines] = useState<AirlineAirspace[]>([]);
   const [countries, setCountries] = useState<CountryAirspace[]>([]);
   const [aircraftModels, setAircraftModels] = useState<AircraftModel[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Live Radar SSE status state
+  const [radarStatus, setRadarStatus] = useState<RadarConnectionStatus>('connecting');
+  const [lastRadarUpdated, setLastRadarUpdated] = useState<Date | null>(null);
+
+  const handleRadarStatusChange = useCallback(
+    (status: RadarConnectionStatus, updatedAt?: Date) => {
+      setRadarStatus(status);
+      if (updatedAt) {
+        setLastRadarUpdated(updatedAt);
+      }
+    },
+    []
+  );
 
   const handleCommercialSaved = (updatedModel: AircraftModel) => {
     setAircraftModels((prev) =>
@@ -65,95 +84,109 @@ function App() {
   }, []);
 
   
+  const renderStatusPill = () => {
+    if (radarStatus === 'live') {
+      return (
+        <span className="status-pill" title={lastRadarUpdated ? `Last tick: ${lastRadarUpdated.toLocaleTimeString()}` : undefined}>
+          ● Live Airspace Feed{lastRadarUpdated ? ` (${lastRadarUpdated.toLocaleTimeString()})` : ''}
+        </span>
+      );
+    }
+    if (radarStatus === 'error') {
+      return (
+        <span className="status-pill" style={{ color: '#fca5a5', borderColor: 'rgba(239, 68, 68, 0.4)' }}>
+          ● Feed Reconnecting...
+        </span>
+      );
+    }
+    return <span className="status-pill">● Connecting Radar...</span>;
+  };
+
 
   return (
-    <BrowserRouter>
-      <div className="dashboard-container">
-        <header className="top-header">
-          <h1 className="brand-title">AeroVault Analytics</h1>
+    <div className="dashboard-container">
+      <header className="top-header">
+        <h1 className="brand-title">AeroVault Analytics</h1>
 
-          {/* Horizontal Menu Buttons */}
-          <nav className="nav-links">
-            <NavLink to="/" end className="nav-link">
-              Operations Table
-            </NavLink>
-            <NavLink to="/analytics" className="nav-link">
-              Visual Analytics
-            </NavLink>
-            <NavLink to="/manage" className="nav-link">
-              Manage Fleet
-            </NavLink>
-            <NavLink to="/audit" className="nav-link">
-              Audit Log
-            </NavLink>
-            <NavLink to="/radar" className="nav-link">
-              Live Radar
-            </NavLink>
-          </nav>
+        {/* Horizontal Menu Buttons */}
+        <nav className="nav-links">
+          <NavLink to="/" end className="nav-link">
+            Operations Table
+          </NavLink>
+          <NavLink to="/analytics" className="nav-link">
+            Visual Analytics
+          </NavLink>
+          <NavLink to="/manage" className="nav-link">
+            Manage Fleet
+          </NavLink>
+          <NavLink to="/audit" className="nav-link">
+            Audit Log
+          </NavLink>
+          <NavLink to="/radar" className="nav-link">
+            Live Radar
+          </NavLink>
+        </nav>
+      
+        {isRadarPage && renderStatusPill()}
+      </header>
 
-          <span className="status-pill">
-            {loading ? '● Syncing Feed...' : '● Live Airspace Feed'}
-          </span>
-        </header>
+      {error && <div className="error-banner">{error}</div>}
 
-        {error && <div className="error-banner">{error}</div>}
+      {/* SPA Route Switcher */}
+      <Routes>
+        <Route path="/audit" element={<AuditLogPage />} />
+        <Route
+          path="/"
+          element={
+            <DashboardPage
+              airlines={airlines}
+              countries={countries}
+              aircraftModels={aircraftModels}
+              loading={loading}
+            />
+          }
+        />
+        <Route
+          path="/analytics"
+          element={
+            <AnalyticsPage
+              airlines={airlines}
+              countries={countries}
+              aircraftModels={aircraftModels}
+              loading={loading}
+            />
+          }
+        />
+        <Route
+          path="/airlines/:icaoCode"
+          element={<AirlineDetailPage />}
+        />
 
-        {/* SPA Route Switcher */}
-        <Routes>
-          <Route path="/audit" element={<AuditLogPage />} />
-          <Route
-            path="/"
-            element={
-              <DashboardPage
-                airlines={airlines}
-                countries={countries}
-                aircraftModels={aircraftModels}
-                loading={loading}
-              />
-            }
-          />
-          <Route
-            path="/analytics"
-            element={
-              <AnalyticsPage
-                airlines={airlines}
-                countries={countries}
-                aircraftModels={aircraftModels}
-                loading={loading}
-              />
-            }
-          />
-          <Route
-            path="/airlines/:icaoCode"
-            element={<AirlineDetailPage />}
-          />
+        <Route
+          path="/manage"
+          element={
+            <ManageAircraftPage
+              aircraftModels={aircraftModels}
+              loading={loading}
+              onAircraftDeleted={handleAircraftDeleted}
+            />
+          }
+        />
 
-          <Route
-            path="/manage"
-            element={
-              <ManageAircraftPage
-                aircraftModels={aircraftModels}
-                loading={loading}
-                onAircraftDeleted={handleAircraftDeleted}
-              />
-            }
-          />
+        {/* CREATE mode: id from useParams() will be undefined */}
+        <Route
+          path="/manage/new/:id"
+          element={<AircraftFormPage items={aircraftModels} onSaved={handleCommercialSaved} />}
+        />
 
-          {/* CREATE mode: id from useParams() will be undefined */}
-          <Route
-            path="/manage/new/:id"
-            element={<AircraftFormPage items={aircraftModels} onSaved={handleCommercialSaved} />}
-          />
-
-          {/* EDIT mode: id from useParams() will be the record's ID string */}
-          <Route
-            path="/manage/edit/:id"
-            element={<AircraftFormPage items={aircraftModels} onSaved={handleCommercialSaved} />}
-          />
-          <Route path="/radar" element={<LiveMapPage />} />
-        </Routes>
-      </div>
-    </BrowserRouter>
+        {/* EDIT mode: id from useParams() will be the record's ID string */}
+        <Route
+          path="/manage/edit/:id"
+          element={<AircraftFormPage items={aircraftModels} onSaved={handleCommercialSaved} />}
+        />
+        <Route path="/radar" element={<LiveMapPage onStatusChange={handleRadarStatusChange} />} />
+      </Routes>
+    </div>
   );
 }
 
