@@ -8,3 +8,6 @@ __pycache__/
 /data
 /api/obj
 /api/.vs
+/api.Tests/bin
+/api.Tests/obj
+/api/bin

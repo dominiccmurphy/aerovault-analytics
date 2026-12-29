@@ -46,6 +46,9 @@ jobs:
 
       - name: Build .NET Web API
         run: dotnet build ./api/AeroVault.API.csproj --configuration Release
+
+      - name: Run .NET Unit Tests
+        run: dotnet test ./api.Tests/AeroVault.API.Tests.csproj --configuration Release
       
   build-frontend:
     runs-on: ubuntu-latest
