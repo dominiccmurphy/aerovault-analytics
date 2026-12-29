@@ -6,8 +6,7 @@ namespace AeroVault.API.Tests.Fixtures;
 
 public sealed class PostgresFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder()
-        .WithImage("postgres:15-alpine")
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:15-alpine")
         .WithDatabase("aerovault_test")
         .WithUsername("testuser")
         .WithPassword("testpass")
