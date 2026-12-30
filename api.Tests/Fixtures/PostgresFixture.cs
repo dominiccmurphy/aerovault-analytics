@@ -46,6 +46,21 @@ public sealed class PostgresFixture : IAsyncLifetime
         }
         return dir?.FullName ?? throw new DirectoryNotFoundException("Could not locate sql directory.");
     }
+
+    public async Task ResetDatabaseAsync()
+    {
+        await using var conn = await DataSource.OpenConnectionAsync();
+        await conn.ExecuteAsync(
+            """
+            TRUNCATE TABLE
+                audit_logs,
+                aircraft_commercial_specs,
+                aircraft_models,
+                live_airline_snapshots,
+                live_airspace_snapshots
+            RESTART IDENTITY CASCADE;
+            """);
+    }
 }
 
 [CollectionDefinition("PostgresCollection")]

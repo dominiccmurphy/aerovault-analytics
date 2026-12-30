@@ -5,8 +5,11 @@ using Dapper;
 namespace AeroVault.API.Tests.Repositories;
 
 [Collection("PostgresCollection")]
-public class DapperAircraftAndAuditRepositoryTests(PostgresFixture fixture)
+public class DapperAircraftAndAuditRepositoryTests(PostgresFixture fixture) : IAsyncLifetime
 {
+    public Task InitializeAsync() => fixture.ResetDatabaseAsync();
+    public Task DisposeAsync() => Task.CompletedTask;
+
     private async Task<(int ModelId, string ModelName)> SeedTestModelAsync()
     {
         var modelName = $"777-TEST-{Guid.NewGuid():N}"[..17];
